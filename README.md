@@ -1,40 +1,55 @@
-# Phishing and Malicious URL Detection (TF-IDF + Naive Bayes / SVM)
+# Wykrywanie phishingu w mailach (TF-IDF + NB / SVM oraz Random Forest)
 
-Projekt 3: wykrywanie ataków phishingowych i złośliwych URL-i za pomocą TF-IDF i Naive Bayes / SVM.
-Cel: F1 > 0.92 przy FPR < 2%. Lista 200 cech: `docs/ProjektDzikieWilki.xlsx`.
+Projekt 3: sprawdzamy, czy mail jest phishingiem (`bad`) czy zwykłą wiadomością (`good`). Porównujemy dwie metody.
 
-## Structure
-- `data/` – source datasets
-  - `Nigerian_Fraud.csv`, `SpamAssasin.csv` – real emails (`sender, receiver, date, subject, body, urls, label`), from the Kaggle "Phishing Email Dataset"
-  - `phishing_site_urls.csv` – URL list (`URL, Label` = bad/good), from Kaggle "Phishing Site URLs"
-  - `emails.json`, `features.csv` – generated
-- `results/features.xlsx` – generated feature table (`email_id`, all features, `label`)
-- `docs/ProjektDzikieWilki.xlsx` – feature list with examples
-- `src/main.py` – main entry point of the app (runs the pipeline stages)
-- `src/build_dataset.py` – combines the two email datasets, keeps only emails with a URL, replaces the URL with one sampled from `phishing_site_urls.csv` (bad→phishing, good→legit), fills missing fields → `data/emails.json`
-- `src/generate_emails.py` – generates synthetic emails from the URL dataset
-- `src/features_main.py` – base features (length, punctuation, keywords, URLs, total length, TF-IDF) and the feature-table builder
-- `src/features_klaudia.py` (67), `src/features_natalia.py` (68), `src/features_milena.py` (65) – phishing features from the Excel list, split between team members
+## Uruchomienie (venv)
+```
+python -m venv .venv
+.venv\Scripts\activate          # Windows (PowerShell); Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python src/main.py --method nb-svm          # cały pipeline z metodą 1 (NB + SVM) - TODO, jeszcze niezaimplementowana
+python src/main.py --method svm-rf
+```
+Pojedyncze etapy:
+```
+python src/main.py dataset                  # -> data/emails.json
+python src/main.py features                 # -> results/features.csv
+python src/main.py train                    # tylko trening (domyślnie --method svm-rf)
+```
+Flaga `--method {svm-rf,nb-svm}` wybiera metodę klasyfikacji i można ją dodać do każdej komendy.
+
+## Metodyka (prosto)
+
+**Dane.** Maile z dwóch zbiorów (`Nigerian_Fraud.csv`, `SpamAssasin.csv`). Zostawiamy tylko te z linkiem, a każdy link podmieniamy na losowy z listy `phishing_site_urls.csv` (phishing dostaje zły link, zwykły mail dobry). Wynik: `data/emails.json`.
+
+**Podział na zbiory.** Dane dzielimy raz: **80% uczące, 20% testowe** (`random_state=42`, podział z zachowaniem proporcji `bad`/`good`). Model uczy się tylko na zbiorze uczącym, a ocenia go na testowym, którego wcześniej nie widział. Dzięki temu wynik mówi, jak model poradzi sobie z nowymi mailami, a nie tylko z tymi, które „wykuł”.
+
+### Metoda 1: Naive Bayes i SVM na TF-IDF (TODO)
+1. **TF-IDF** zamienia tekst maila na liczby: każde słowo (i para słów) dostaje wagę. Słowa częste w danym mailu, ale rzadkie w całym zbiorze (np. „verify”, „account”), dostają wysoką wagę.
+2. **Naive Bayes** liczy, jak prawdopodobne są dane słowa w phishingu, a jak w zwykłych mailach, i wybiera bardziej prawdopodobną klasę. Prosty i szybki.
+3. **SVM** szuka granicy, która najlepiej oddziela maile phishingowe od zwykłych w przestrzeni wag TF-IDF.
+
+### Metoda 2: SVM i Random Forest (dla porównania)
+1. **Cechy własne.** Dla każdego maila liczymy ok. 200 cech: 0/1 (czy w tekście jest dany wzorzec, np. „zagrożenie zablokowaniem konta”, wykryty słowami kluczowymi/regexami) oraz liczby (długość, liczba wykrzykników, udział wielkich liter itd.).
+2. **SVM** dostaje TF-IDF połączone z cechami własnymi.
+3. **Random Forest** to wiele drzew decyzyjnych, które głosują; uczy się tylko na cechach własnych (bez tekstu). Plusem jest ranking ważności cech (`results/feature_importances.csv`), który pokazuje, które cechy faktycznie pomagają.
+
+### Jak porównujemy
+Na tym samym zbiorze testowym liczymy: **precision** (ile oznaczonych jako phishing naprawdę nim jest), **recall** (ile phishingu wykryliśmy), **F1** (połączenie obu) i **FPR** (jaki odsetek zwykłych maili błędnie uznano za phishing). Cel projektu: F1 > 0.92 przy FPR < 2%. Wyniki zapisują się do `results/model_comparison_<metoda>.csv`.
+
+## Struktura
+- `data/` – dane źródłowe (`Nigerian_Fraud.csv`, `SpamAssasin.csv`, `phishing_site_urls.csv`) i wygenerowany `emails.json`
+- `results/` – wygenerowane: tabela cech, porównanie modeli, ważność cech
+- `docs/ProjektDzikieWilki.xlsx` – lista cech z przykładami
+- `src/main.py` – punkt wejścia (etapy: `dataset`, `features`, `train`)
+- `src/build_dataset.py` – budowa `emails.json`
+- `src/features_main.py` – cechy bazowe; `src/features_klaudia.py`, `features_natalia.py`, `features_milena.py` – cechy z listy Excel (67 / 68 / 65)
+- `src/orchestrator.py` – składa tabelę cech ze wszystkich modułów
+- `src/train.py` – podział train/test, trening i ewaluacja
 - `Dockerfile`, `docker-compose.yml`, `requirements.txt`
 
-## Local setup, step by step
-1. Install dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
-2. Run the whole pipeline (or a single stage):
-   ```
-   python src/main.py            # = all
-   python src/main.py dataset    # -> data/emails.json
-   python src/main.py features   # -> data/features.csv + results/features.xlsx
-   ```
-   - `data/emails.json`: list of `{sender, receiver, date, subject, body, urls, label}`, `label` is `"bad"` (phishing) or `"good"` (legitimate). Missing sender/receiver/subject/date are filled with a safe placeholder ("Jan Kowalski").
-   - `data/features.csv` / `results/features.xlsx`: one row per email, columns = `email_id` + all features + `label`.
-3. Implement the TODOs in `src/features_main.py` and in your own `src/features_<name>.py`.
+## Dodawanie cech
+- Funkcja przyjmuje jeden mail (dict: `sender, receiver, date, subject, body, urls, label`) i zwraca `int` 0/1 (cechy bazowe: liczbę/proporcję). Nazwa funkcji = nazwa kolumny. Funkcje muszą być czyste.
+- Nową cechę rejestruj w słowniku `FEATURES` na końcu pliku; `orchestrator.py` zgłosi błąd przy duplikatach nazw.
 
-## Writing features
-- Each function takes one email record (dict) and returns `int` 0/1 (1 = feature present); base features return a count/ratio.
-- Function name = column name in the results file. Keep functions pure (no side effects).
-- Register a new feature in the `FEATURES` dict at the bottom of your file; `features_main.py` merges all of them.
-
-All data is used for research/training a phishing detector only.
+Wszystkie dane służą wyłącznie do badań / trenowania detektora phishingu.

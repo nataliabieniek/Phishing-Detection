@@ -1,7 +1,7 @@
 """Orchestrator: sklada tabele cech ze wszystkich plikow features_*.py i zapisuje wyniki.
 
 Kolumny: email_id (numer maila od 1), cechy bazowe, cechy Klaudii, Natalii,
-Mileny, label. Zapis: results/features.csv i results/features.xlsx.
+Mileny, label. Zapis: results/features.csv.
 """
 import json
 from pathlib import Path
@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parent.parent
 EMAILS_PATH = ROOT / "data" / "emails.json"
 RESULTS_DIR = ROOT / "results"
 RESULTS_CSV = RESULTS_DIR / "features.csv"
-RESULTS_XLSX = RESULTS_DIR / "features.xlsx"
 
 ALL_FEATURES = {}
 for module in (features_main, features_klaudia, features_natalia, features_milena):
@@ -50,6 +49,5 @@ def run_features(with_tfidf: bool = False) -> pd.DataFrame:
     df = build_feature_table(emails, with_tfidf)
     RESULTS_DIR.mkdir(exist_ok=True)
     df.to_csv(RESULTS_CSV, index=False)
-    df.to_excel(RESULTS_XLSX, index=False)
-    print(f"Saved {len(df)} rows x {len(df.columns)} columns to {RESULTS_CSV} and {RESULTS_XLSX}")
+    print(f"Saved {len(df)} rows x {len(df.columns)} columns to {RESULTS_CSV}")
     return df

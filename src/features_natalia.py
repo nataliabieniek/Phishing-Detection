@@ -4,7 +4,7 @@ Zakres: cechy nr 68-135 z docs/ProjektDzikieWilki.xlsx (68 funkcji).
 
 Kazda funkcja przyjmuje JEDEN rekord maila (dict z kluczami: sender, receiver,
 date, subject, body, urls, label) i zwraca int 0/1 (1 = cecha wystepuje).
-Nazwa funkcji = nazwa kolumny w results/features.xlsx.
+Nazwa funkcji = nazwa kolumny w results/features.csv.
 Funkcje musza byc czyste (bez efektow ubocznych). Zostaw `return` w
 narzuconym formacie - zmieniaj tylko logike wyznaczajaca `value`.
 """
