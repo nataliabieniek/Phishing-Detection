@@ -1,14 +1,16 @@
-"""Main entry point of the app.
+"""Glowny punkt wejscia aplikacji - uruchamia kolejne etapy pipeline'u.
 
-Usage:
-    python src/main.py             # dataset + features + train (domyslnie --method svm-rf)
-    python src/main.py --method nb-svm         # caly pipeline z metoda NB + SVM
-    python src/main.py dataset     # data/*.csv -> data/emails.json
-    python src/main.py features    # data/emails.json -> results/features.csv
-    python src/main.py train       # results/features.csv -> train/test split + trening
-    python src/main.py all         # to samo co bez argumentu: dataset + features + train
+Uzycie:
+    python src/main.py                  # dataset + features + train (domyslnie --method svm-rf)
+    python src/main.py --method nb-svm  # caly pipeline z metoda NB + SVM
+    python src/main.py dataset          # data/*.csv -> data/emails.json
+    python src/main.py features         # data/emails.json -> results/features.csv
+    python src/main.py train            # results/features.csv -> podzial train/test + trening
+    python src/main.py all              # to samo co bez argumentu: dataset + features + train
 
-Add new pipeline stages (training, evaluation, ...) as functions here.
+Demo na zywo jest osobnym skryptem: python src/demo.py --examples
+
+Nowe etapy pipeline'u dodawaj tutaj jako funkcje i rejestruj w slowniku STAGES.
 """
 import argparse
 import sys

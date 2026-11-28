@@ -49,5 +49,5 @@ def run_features(with_tfidf: bool = False) -> pd.DataFrame:
     df = build_feature_table(emails, with_tfidf)
     RESULTS_DIR.mkdir(exist_ok=True)
     df.to_csv(RESULTS_CSV, index=False)
-    print(f"Saved {len(df)} rows x {len(df.columns)} columns to {RESULTS_CSV}")
+    print(f"Zapisano {len(df)} wierszy x {len(df.columns)} kolumn do {RESULTS_CSV}")
     return df

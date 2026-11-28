@@ -1,16 +1,15 @@
-"""Build the final emails dataset by combining Nigerian_Fraud.csv (phishing)
-and SpamAssasin.csv (ham + phishing), keeping only emails that contain at
-least one URL (urls == 1), and replacing every URL found in the body with a
-URL sampled from phishing_site_urls.csv:
-  - label == 1 (phishing)  -> a "bad"  URL
-  - label == 0 (legitimate) -> a "good" URL
+"""Buduje docelowy zbior maili z Nigerian_Fraud.csv (phishing) i SpamAssasin.csv
+(zwykle maile + phishing). Zostawia tylko maile z co najmniej jednym linkiem
+(urls == 1) i podmienia kazdy URL w tresci na losowy URL z phishing_site_urls.csv:
+  - label == 1 (phishing)    -> URL "bad"
+  - label == 0 (zwykly mail) -> URL "good"
 
-Missing sender/receiver/subject/date values are filled with safe placeholders
-(a generic "Jan Kowalski" sender/receiver, "No subject", and today 08:00 in
-the same RFC 2822 format as the source data).
+Brakujace pola sender/receiver/subject/date sa uzupelniane bezpiecznymi wartosciami
+(ogolny nadawca/odbiorca "Jan Kowalski", "No subject" oraz dzisiejsza data 08:00
+w tym samym formacie RFC 2822 co dane zrodlowe).
 
-Output: data/emails.json with records:
-  sender, receiver, date, subject, body, urls, label (label is "bad"/"good")
+Wynik: data/emails.json z rekordami:
+  sender, receiver, date, subject, body, urls, label (label to "bad"/"good")
 """
 import argparse
 import json
@@ -29,7 +28,7 @@ PLACEHOLDER_SUBJECT = "No subject"
 
 
 def placeholder_date() -> str:
-    """Today at 08:00:00, formatted like the source data, e.g.
+    """Dzisiejsza data o 08:00:00 w formacie danych zrodlowych, np.
     'Wed, 14 Oct 2026 08:00:00 -0700'."""
     return datetime.now().strftime("%a, %d %b %Y 08:00:00 -0700")
 
@@ -84,7 +83,7 @@ def main():
         new_url = next(rng_bad) if row.label == 1 else next(rng_good)
         new_body, replaced = replace_urls(row.body, new_url)
         if not replaced:
-            continue  # skip emails where no URL could be located despite urls==1
+            continue  # pomijamy maile, w ktorych mimo urls==1 nie znaleziono URL-a
         records.append({
             "sender": row.sender,
             "receiver": row.receiver,
@@ -98,7 +97,7 @@ def main():
     Path(args.out).write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
     n_phish = sum(r["label"] == "bad" for r in records)
     n_legit = sum(r["label"] == "good" for r in records)
-    print(f"Saved {len(records)} emails to {args.out} (phishing={n_phish}, legit={n_legit})")
+    print(f"Zapisano {len(records)} maili do {args.out} (phishing={n_phish}, zwykle={n_legit})")
 
 
 if __name__ == "__main__":
