@@ -18,6 +18,15 @@ python src/main.py train                    # tylko trening (domyślnie --method
 ```
 Flaga `--method {svm-rf,nb-svm}` wybiera metodę klasyfikacji i można ją dodać do każdej komendy.
 
+## Demo na żywo
+Sprawdza dowolnego maila i pokazuje, **dlaczego** model uznał go za phishing: werdykt z procentem pewności, wykryte cechy oraz słowa i cechy, które najmocniej przesunęły decyzję w stronę phishingu albo bezpiecznego maila.
+```
+python src/demo.py --examples                        # trzy wbudowane przykłady
+python src/demo.py --file examples/phishing_dhl.txt  # mail z pliku
+python src/demo.py                                   # wklej maila, zakończ linią z kropką "."
+```
+Model to SVM (TF-IDF + nasze cechy) z kalibracją prawdopodobieństwa, uczony na całym zbiorze (to demo, a nie ewaluacja; metryki są w `train.py`). Przy pierwszym uruchomieniu trenuje się kilka sekund i zapisuje do `results/demo_model.joblib` (plik w `.gitignore`). Ponieważ SVM jest liniowy, wkład każdego słowa/cechy liczymy wprost jako waga × wartość.
+
 ## Metodyka (prosto)
 
 **Dane.** Maile z dwóch zbiorów (`Nigerian_Fraud.csv`, `SpamAssasin.csv`). Zostawiamy tylko te z linkiem, a każdy link podmieniamy na losowy z listy `phishing_site_urls.csv` (phishing dostaje zły link, zwykły mail dobry). Wynik: `data/emails.json`.
@@ -46,6 +55,8 @@ Na tym samym zbiorze testowym liczymy: **precision** (ile oznaczonych jako phish
 - `src/features_main.py` – cechy bazowe; `src/features_klaudia.py`, `features_natalia.py`, `features_milena.py` – cechy z listy Excel (67 / 68 / 65)
 - `src/orchestrator.py` – składa tabelę cech ze wszystkich modułów
 - `src/train.py` – podział train/test, trening i ewaluacja
+- `src/demo.py` – demo na żywo: klasyfikacja pojedynczego maila z wyjaśnieniem
+- `examples/` – przykładowe maile do demo
 - `Dockerfile`, `docker-compose.yml`, `requirements.txt`
 
 ## Dodawanie cech
