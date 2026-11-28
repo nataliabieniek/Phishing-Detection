@@ -10,4 +10,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-CMD ["python", "src/generate_emails.py"]
+CMD ["python", "src/main.py"]
