@@ -7,7 +7,7 @@ Projekt 3: sprawdzamy, czy mail jest phishingiem (`bad`) czy zwykłą wiadomośc
 python -m venv .venv
 .venv\Scripts\activate          # Windows (PowerShell); Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-python src/main.py --method nb-svm          # cały pipeline z metodą 1 (NB + SVM) - TODO, jeszcze niezaimplementowana
+python src/main.py --method nb-svm          # cały pipeline z metodą 1 (NB + SVM)
 python src/main.py --method svm-rf
 ```
 Pojedyncze etapy:
@@ -24,7 +24,7 @@ Flaga `--method {svm-rf,nb-svm}` wybiera metodę klasyfikacji i można ją doda�
 
 **Podział na zbiory.** Dane dzielimy raz: **80% uczące, 20% testowe** (`random_state=42`, podział z zachowaniem proporcji `bad`/`good`). Model uczy się tylko na zbiorze uczącym, a ocenia go na testowym, którego wcześniej nie widział. Dzięki temu wynik mówi, jak model poradzi sobie z nowymi mailami, a nie tylko z tymi, które „wykuł”.
 
-### Metoda 1: Naive Bayes i SVM na TF-IDF (TODO)
+### Metoda 1: Naive Bayes i SVM na TF-IDF
 1. **TF-IDF** zamienia tekst maila na liczby: każde słowo (i para słów) dostaje wagę. Słowa częste w danym mailu, ale rzadkie w całym zbiorze (np. „verify”, „account”), dostają wysoką wagę.
 2. **Naive Bayes** liczy, jak prawdopodobne są dane słowa w phishingu, a jak w zwykłych mailach, i wybiera bardziej prawdopodobną klasę. Prosty i szybki.
 3. **SVM** szuka granicy, która najlepiej oddziela maile phishingowe od zwykłych w przestrzeni wag TF-IDF.
