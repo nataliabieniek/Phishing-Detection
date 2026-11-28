@@ -1,7 +1,7 @@
 """Trening i porownanie modeli. Dwie metody wybierane flaga `--method`:
 
   svm-rf  (domyslna) - SVM na TF-IDF + nasze cechy oraz Random Forest na cechach
-  nb-svm             - Naive Bayes i SVM na samym TF-IDF (TODO - jeszcze nie zaimplementowane)
+  nb-svm             - Naive Bayes i SVM na samym TF-IDF
 
 Wspolny podzial train/test. TF-IDF i skaler sa dopasowywane wylacznie na
 zbiorze uczacym (bez wycieku danych ze zbioru testowego).
@@ -14,6 +14,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
 from sklearn.preprocessing import MaxAbsScaler
 from sklearn.svm import LinearSVC
 
@@ -99,16 +100,19 @@ def run_svm_rf(test_size: float = 0.2, seed: int = 42):
 
 
 def run_nb_svm(test_size: float = 0.2, seed: int = 42):
-    """Naive Bayes i SVM na samym TF-IDF.
+    """Naive Bayes i SVM na samym TF-IDF (metoda bazowa z karty projektu)."""
+    data = _prepare(test_size, seed)
+    y_train, y_test = data["y_train"], data["y_test"]
+    T_train, T_test = _tfidf(data)
 
-    TODO (cala metoda nb-svm do zaimplementowania):
-      1. data = _prepare(test_size, seed); T_train, T_test = _tfidf(data)
-      2. MultinomialNB na TF-IDF (predict_proba[:, 1] jako score do ROC-AUC)
-      3. LinearSVC(class_weight="balanced") na samym TF-IDF (decision_function jako score)
-      4. policzyc metryki przez _metrics(...) dla obu modeli
-      5. zapisac wynik przez _save(results, "nb_svm") i zwrocic tabele
-    """
-    raise NotImplementedError("Metoda nb-svm jeszcze nie zaimplementowana (zobacz TODO w train.run_nb_svm).")
+    results = []
+    nb = MultinomialNB().fit(T_train, y_train)
+    results.append(_metrics("Naive Bayes (TF-IDF)", y_test, nb.predict(T_test), nb.predict_proba(T_test)[:, 1]))
+
+    svm = LinearSVC(class_weight="balanced", random_state=seed).fit(T_train, y_train)
+    results.append(_metrics("SVM (TF-IDF)", y_test, svm.predict(T_test), svm.decision_function(T_test)))
+
+    return _save(results, "nb_svm")
 
 
 def run_training(method: str = "svm-rf", test_size: float = 0.2, seed: int = 42):
