@@ -3,7 +3,7 @@ services:
     build: .
     volumes:
       - .:/app
-    command: python src/generate_emails.py --urls data/phishing_site_urls.csv --n 200 --out data/emails.json
+    command: python src/main.py
   jupyter:
     build: .
     volumes:
