@@ -1,0 +1,8 @@
+Subject: Your parcel is waiting
+Hello user,
+
+your DHL package could not be delivered because of an unpaid customs fee.
+Pay the 1.99 EUR fee within 48 hours or the parcel will be returned:
+http://bit.ly/dhl-fee-pay
+
+DHL Express Customer Service
