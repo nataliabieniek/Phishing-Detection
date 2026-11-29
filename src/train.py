@@ -18,7 +18,12 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.preprocessing import MaxAbsScaler
 from sklearn.svm import LinearSVC
 
-from orchestrator import EMAILS_PATH, RESULTS_CSV, RESULTS_DIR
+from orchestrator import (
+    EMAILS_PATH,
+    RESULTS_DIR,
+    get_features_csv,
+    get_output_suffix,
+)
 
 METHODS = ("svm-rf", "nb-svm")
 POSITIVE = "bad"  # klasa phishingowa
@@ -37,10 +42,18 @@ def _metrics(name, y_true, pred, score):
     }
 
 
-def _prepare(test_size, seed):
+def _prepare(test_size, seed, source="emails.json"):
     """Wczytuje dane i robi stratyfikowany podzial train/test."""
-    df = pd.read_csv(RESULTS_CSV)
-    emails = json.loads(EMAILS_PATH.read_text(encoding="utf-8"))
+    features_path = get_features_csv(source)
+    if not features_path.exists():
+        raise FileNotFoundError(
+            f"Nie znaleziono tabeli cech dla zrodla {source}: {features_path}"
+        )
+    df = pd.read_csv(features_path)
+    emails_path = EMAILS_PATH.parent / source
+    if not emails_path.exists():
+        raise FileNotFoundError(f"Nie znaleziono pliku zrodlowego maili: {emails_path}")
+    emails = json.loads(emails_path.read_text(encoding="utf-8"))
     texts = pd.Series([f"{e.get('subject', '')} {e.get('body', '')}" for e in emails])
 
     y = (df["label"] == POSITIVE).astype(int)
@@ -62,19 +75,19 @@ def _tfidf(data):
     return vec.fit_transform(data["text_train"]), vec.transform(data["text_test"])
 
 
-def _save(results, prefix):
+def _save(results, prefix, source="emails.json"):
     table = pd.DataFrame(results)
     RESULTS_DIR.mkdir(exist_ok=True)
-    path = RESULTS_DIR / f"model_comparison_{prefix}.csv"
+    path = RESULTS_DIR / f"model_comparison_{prefix}{get_output_suffix(source)}.csv"
     table.to_csv(path, index=False)
     print(table.round(4).to_string(index=False))
     print(f"Zapisano porownanie modeli do {path}")
     return table
 
 
-def run_svm_rf(test_size: float = 0.2, seed: int = 42):
+def run_svm_rf(test_size: float = 0.2, seed: int = 42, source: str = "emails.json"):
     """SVM na TF-IDF + cechy oraz Random Forest na cechach."""
-    data = _prepare(test_size, seed)
+    data = _prepare(test_size, seed, source)
     y_train, y_test = data["y_train"], data["y_test"]
     T_train, T_test = _tfidf(data)
 
@@ -91,17 +104,17 @@ def run_svm_rf(test_size: float = 0.2, seed: int = 42):
     rf.fit(data["X_train"], y_train)
     results.append(_metrics("RF (cechy)", y_test, rf.predict(data["X_test"]), rf.predict_proba(data["X_test"])[:, 1]))
 
-    table = _save(results, "svm_rf")
+    table = _save(results, "svm_rf", source)
     imp = pd.Series(rf.feature_importances_, index=data["columns"]).sort_values(ascending=False)
-    imp_path = RESULTS_DIR / "feature_importances.csv"
+    imp_path = RESULTS_DIR / f"feature_importances{get_output_suffix(source)}.csv"
     imp.to_csv(imp_path, header=["importance"])
     print(f"Zapisano waznosc cech (RF) do {imp_path}")
     return table
 
 
-def run_nb_svm(test_size: float = 0.2, seed: int = 42):
+def run_nb_svm(test_size: float = 0.2, seed: int = 42, source: str = "emails.json"):
     """Naive Bayes i SVM na samym TF-IDF (metoda bazowa z karty projektu)."""
-    data = _prepare(test_size, seed)
+    data = _prepare(test_size, seed, source)
     y_train, y_test = data["y_train"], data["y_test"]
     T_train, T_test = _tfidf(data)
 
@@ -112,12 +125,12 @@ def run_nb_svm(test_size: float = 0.2, seed: int = 42):
     svm = LinearSVC(class_weight="balanced", random_state=seed).fit(T_train, y_train)
     results.append(_metrics("SVM (TF-IDF)", y_test, svm.predict(T_test), svm.decision_function(T_test)))
 
-    return _save(results, "nb_svm")
+    return _save(results, "nb_svm", source)
 
 
-def run_training(method: str = "svm-rf", test_size: float = 0.2, seed: int = 42):
+def run_training(method: str = "svm-rf", test_size: float = 0.2, seed: int = 42, source: str = "emails.json"):
     if method == "svm-rf":
-        return run_svm_rf(test_size, seed)
+        return run_svm_rf(test_size, seed, source)
     if method == "nb-svm":
-        return run_nb_svm(test_size, seed)
+        return run_nb_svm(test_size, seed, source)
     raise ValueError(f"Nieznana metoda: {method}. Dostepne: {METHODS}")

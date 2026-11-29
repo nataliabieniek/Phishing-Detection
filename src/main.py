@@ -3,6 +3,8 @@
 Uzycie:
     python src/main.py                  # dataset + features + train (domyslnie --method svm-rf)
     python src/main.py --method nb-svm  # caly pipeline z metoda NB + SVM
+    python src/main.py --source upgraded_emails.json train
+                                        # trening na zaktualizowanych mailach
     python src/main.py dataset          # data/*.csv -> data/emails.json
     python src/main.py features         # data/emails.json -> results/features.csv
     python src/main.py train            # results/features.csv -> podzial train/test + trening
@@ -18,6 +20,18 @@ import sys
 import build_dataset
 import orchestrator
 import train
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE_ALIASES = {
+    "emails": "emails.json",
+    "emails.json": "emails.json",
+    "upgraded": "upgraded_emails.json",
+    "upgrated": "upgraded_emails.json",
+    "upgraded_emails": "upgraded_emails.json",
+    "upgrated_emails": "upgraded_emails.json",
+    "upgraded_emails.json": "upgraded_emails.json",
+}
 
 
 def run_dataset(extra_args=None):
@@ -29,12 +43,12 @@ def run_dataset(extra_args=None):
         sys.argv = saved
 
 
-def run_features():
-    orchestrator.run_features()
+def run_features(source="emails.json"):
+    orchestrator.run_features(source=source)
 
 
-def run_train(method="svm-rf"):
-    train.run_training(method)
+def run_train(method="svm-rf", source="emails.json"):
+    train.run_training(method, source=source)
 
 
 STAGES = {
@@ -49,12 +63,21 @@ def main():
     ap.add_argument("stage", nargs="?", default="all", choices=[*STAGES, "all"])
     ap.add_argument("--method", choices=train.METHODS, default="svm-rf",
                     help="metoda klasyfikacji: svm-rf (domyslna) lub nb-svm")
+    ap.add_argument(
+        "--source",
+        choices=SOURCE_ALIASES,
+        default="emails.json",
+        help="plik wejściowy maili: emails.json (domyslny) lub upgraded_emails.json",
+    )
     args = ap.parse_args()
+    source = SOURCE_ALIASES[args.source]
 
     for name in (STAGES if args.stage == "all" else [args.stage]):
         print(f"== {name} ==")
         if name == "train":
-            STAGES[name](args.method)
+            STAGES[name](args.method, source)
+        elif name == "features":
+            STAGES[name](source)
         else:
             STAGES[name]()
 

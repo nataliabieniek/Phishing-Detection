@@ -24,9 +24,15 @@ from sklearn.preprocessing import MaxAbsScaler
 from sklearn.svm import LinearSVC
 
 import features_main
-from orchestrator import ALL_FEATURES, EMAILS_PATH, RESULTS_CSV, RESULTS_DIR, build_feature_table
+from orchestrator import (
+    ALL_FEATURES,
+    EMAILS_PATH,
+    RESULTS_DIR,
+    build_feature_table,
+    get_features_csv,
+    get_output_suffix,
+)
 
-MODEL_PATH = RESULTS_DIR / "demo_model.joblib"
 TOP_N = 6
 
 EXAMPLES = [
@@ -66,9 +72,11 @@ def _text(email):
     return f"{email.get('subject', '')} {email.get('body', '')}"
 
 
-def _train():
-    emails = json.loads(EMAILS_PATH.read_text(encoding="utf-8"))
-    df = pd.read_csv(RESULTS_CSV) if RESULTS_CSV.exists() else build_feature_table(emails)
+def _train(source="emails.json"):
+    emails_path = EMAILS_PATH.parent / source
+    emails = json.loads(emails_path.read_text(encoding="utf-8"))
+    features_path = get_features_csv(source)
+    df = pd.read_csv(features_path) if features_path.exists() else build_feature_table(emails)
     y = (df["label"] == "bad").astype(int)
     X = df.drop(columns=["email_id", "label"])
 
@@ -80,18 +88,20 @@ def _train():
     clf = CalibratedClassifierCV(LinearSVC(class_weight="balanced", random_state=42), cv=5).fit(C, y)
     model = {"vec": vec, "scaler": scaler, "clf": clf, "columns": list(X.columns)}
     RESULTS_DIR.mkdir(exist_ok=True)
-    joblib.dump(model, MODEL_PATH)
-    print(f"Model wytrenowany na {len(emails)} mailach i zapisany do {MODEL_PATH}\n")
+    model_path = RESULTS_DIR / f"demo_model{get_output_suffix(source)}.joblib"
+    joblib.dump(model, model_path)
+    print(f"Model wytrenowany na {len(emails)} mailach i zapisany do {model_path}\n")
     return model
 
 
-def load_model(retrain=False):
-    if MODEL_PATH.exists() and not retrain:
-        model = joblib.load(MODEL_PATH)
+def load_model(retrain=False, source="emails.json"):
+    model_path = RESULTS_DIR / f"demo_model{get_output_suffix(source)}.joblib"
+    if model_path.exists() and not retrain:
+        model = joblib.load(model_path)
         if model["columns"] == list(ALL_FEATURES):
             return model
         print("Lista cech sie zmienila - trenuje model od nowa.")
-    return _train()
+    return _train(source)
 
 
 def explain(model, email):
@@ -181,9 +191,15 @@ def main():
     ap.add_argument("--file", help="plik tekstowy z mailem")
     ap.add_argument("--examples", action="store_true", help="pokaz trzy przykladowe maile")
     ap.add_argument("--retrain", action="store_true", help="wytrenuj model od nowa")
+    ap.add_argument(
+        "--source",
+        choices=("emails.json", "upgraded_emails.json"),
+        default="emails.json",
+        help="plik maili: emails.json (domyslny) lub upgraded_emails.json",
+    )
     args = ap.parse_args()
 
-    model = load_model(args.retrain)
+    model = load_model(args.retrain, args.source)
     for email in EXAMPLES if args.examples else [read_email(args.file)]:
         report(model, email)
 

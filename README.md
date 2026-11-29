@@ -9,7 +9,18 @@ python -m venv .venv
 pip install -r requirements.txt
 python src/main.py --method nb-svm          # cały pipeline z metodą 1 (NB + SVM)
 python src/main.py --method svm-rf
+python src/main.py --source emails.json train
+python src/main.py --source upgraded_emails.json features
+python src/main.py --source upgraded_emails.json --method nb-svm train
+python src/main.py --source upgraded_emails.json all
+python src/demo.py --source upgraded_emails.json --examples
 ```
+
+Dla `emails.json` wyniki zachowują dotychczasowe nazwy (`features.csv`,
+`model_comparison_*.csv`, `feature_importances.csv`). Dla
+`upgraded_emails.json` dodawane jest rozszerzenie `_upgraded`, np.
+`features_upgraded.csv`, `model_comparison_svm_rf_upgraded.csv`,
+`feature_importances_upgraded.csv` i `demo_model_upgraded.joblib`.
 Pojedyncze etapy:
 ```
 python src/main.py dataset                  # -> data/emails.json

@@ -26,6 +26,19 @@ for module in (features_main, features_klaudia, features_natalia, features_milen
     ALL_FEATURES.update(module.FEATURES)
 
 
+def get_output_suffix(source: str = "emails.json") -> str:
+    stem = Path(source).stem
+    if stem in ("email", "emails"):
+        return ""
+    if stem in ("upgraded", "upgrated", "upgraded_emails", "upgrated_emails"):
+        return "_upgraded"
+    return "_" + stem
+
+
+def get_features_csv(source: str = "emails.json") -> Path:
+    return RESULTS_DIR / f"features{get_output_suffix(source)}.csv"
+
+
 def build_feature_table(emails: list, with_tfidf: bool = False) -> pd.DataFrame:
     rows = []
     for i, email in enumerate(emails, start=1):
@@ -44,10 +57,16 @@ def build_feature_table(emails: list, with_tfidf: bool = False) -> pd.DataFrame:
     return df
 
 
-def run_features(with_tfidf: bool = False) -> pd.DataFrame:
-    emails = json.loads(EMAILS_PATH.read_text(encoding="utf-8"))
+def run_features(with_tfidf: bool = False, source: str = "emails.json") -> pd.DataFrame:
+    source_path = ROOT / "data" / source
+    if not source_path.exists():
+        raise FileNotFoundError(
+            f"Nie znaleziono pliku zrodlowego maili: {source_path}"
+        )
+    emails = json.loads(source_path.read_text(encoding="utf-8"))
     df = build_feature_table(emails, with_tfidf)
     RESULTS_DIR.mkdir(exist_ok=True)
-    df.to_csv(RESULTS_CSV, index=False)
-    print(f"Zapisano {len(df)} wierszy x {len(df.columns)} kolumn do {RESULTS_CSV}")
+    output_path = get_features_csv(source)
+    df.to_csv(output_path, index=False)
+    print(f"Zapisano {len(df)} wierszy x {len(df.columns)} kolumn do {output_path}")
     return df
