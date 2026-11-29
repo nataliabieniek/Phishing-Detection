@@ -53,7 +53,7 @@ Na tym samym zbiorze testowym liczymy: **precision** (ile oznaczonych jako phish
 - `docs/ProjektDzikieWilki.xlsx` – lista cech z przykładami
 - `src/main.py` – punkt wejścia (etapy: `dataset`, `features`, `train`)
 - `src/build_dataset.py` – budowa `emails.json`
-- `src/upgrade_emails.py` – przygotowanie znormalizowanej kopii wszystkich maili; nie skraca ani nie podmienia linków, zmienia słowa zapisane w całości wielkimi literami na małe i redukuje powtórzone wykrzykniki
+- `src/upgrade_emails.py` – przygotowanie znormalizowanej kopii wszystkich maili; zamienia linki przez TinyURL, zmienia słowa zapisane w całości wielkimi literami na małe i redukuje powtórzone wykrzykniki
 - `src/features_main.py` – cechy bazowe; `src/features_klaudia.py`, `features_natalia.py`, `features_milena.py` – cechy z listy Excel (67 / 68 / 65)
 - `src/orchestrator.py` – składa tabelę cech ze wszystkich modułów
 - `src/train.py` – podział train/test, trening i ewaluacja
