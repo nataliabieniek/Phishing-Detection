@@ -19,7 +19,7 @@ python src/demo.py --source upgraded_emails.json --examples
 Dla `emails.json` wyniki zachowują dotychczasowe nazwy (`features.csv`,
 `model_comparison_*.csv`, `feature_importances.csv`). Dla
 `upgraded_emails.json` dodawane jest rozszerzenie `_upgraded`, np.
-`features_upgraded.csv`, `model_comparison_svm_rf_upgraded.csv`,
+`features_upgraded.csv`, `model_comparison_svm_rf.upgraded.csv`,
 `feature_importances_upgraded.csv` i `demo_model_upgraded.joblib`.
 Pojedyncze etapy:
 ```

@@ -78,7 +78,10 @@ def _tfidf(data):
 def _save(results, prefix, source="emails.json"):
     table = pd.DataFrame(results)
     RESULTS_DIR.mkdir(exist_ok=True)
-    path = RESULTS_DIR / f"model_comparison_{prefix}{get_output_suffix(source)}.csv"
+    suffix = get_output_suffix(source)
+    if suffix == "_upgraded":
+        suffix = ".upgraded"
+    path = RESULTS_DIR / f"model_comparison_{prefix}{suffix}.csv"
     table.to_csv(path, index=False)
     print(table.round(4).to_string(index=False))
     print(f"Zapisano porownanie modeli do {path}")
