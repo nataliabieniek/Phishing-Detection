@@ -14,6 +14,7 @@ python src/main.py --source upgraded_emails.json features
 python src/main.py --source upgraded_emails.json --method nb-svm train
 python src/main.py --source upgraded_emails.json all
 python src/demo.py --source upgraded_emails.json --examples
+python src/plots.py
 ```
 
 Dla `emails.json` wyniki zachowują dotychczasowe nazwy (`features.csv`,
@@ -21,6 +22,9 @@ Dla `emails.json` wyniki zachowują dotychczasowe nazwy (`features.csv`,
 `upgraded_emails.json` dodawane jest rozszerzenie `_upgraded`, np.
 `features_upgraded.csv`, `model_comparison_svm_rf.upgraded.csv`,
 `feature_importances_upgraded.csv` i `demo_model_upgraded.joblib`.
+`src/plots.py` tworzy osiem wykresów PNG w `results/plots/`: porównania
+modeli przed i po ulepszeniu oraz porównania tych samych modeli przed i po.
+Wykresy obejmują precision, recall, F1, FPR, ROC-AUC oraz TN/FP/FN/TP.
 Pojedyncze etapy:
 ```
 python src/main.py dataset                  # -> data/emails.json
