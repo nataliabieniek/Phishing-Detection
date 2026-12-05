@@ -1,4 +1,8 @@
-"""Create a normalized copy of every email and shorten URLs with TinyURL."""
+"""Przygotowanie maili do proby ataku: znormalizowana kopia wszystkich maili.
+
+Slowa pisane WIELKIMI literami zamienia na male, powtorzone wykrzykniki na jeden, a linki
+skraca przez TinyURL. Skracanie wymaga internetu; gdy usluga nie odpowiada, link zostaje bez zmian.
+"""
 import argparse
 import json
 import re
@@ -51,7 +55,7 @@ def shorten_urls(
     timeout: float = TINYURL_TIMEOUT_SECONDS,
     progress_every: int = 100,
 ) -> None:
-    """Shortens unique URLs in parallel and reports progress to the console."""
+    """Skraca unikalne linki rownolegle i wypisuje postep w konsoli."""
     global TINYURL_TIMEOUT_SECONDS
     TINYURL_TIMEOUT_SECONDS = timeout
     if not urls:
@@ -184,7 +188,7 @@ def _normalize_fragment(value: str) -> str:
 def upgrade_emails(emails: list) -> list:
     labels = [email["label"] for email in emails]
     if any(label not in ("bad", "good") for label in labels):
-        raise ValueError("Every email must have a 'bad' or 'good' label.")
+        raise ValueError("Kazdy mail musi miec etykiete 'bad' albo 'good'.")
 
     upgraded = []
     print(f"Normalizacja: rozpoczeto {len(emails)} maili", flush=True)
@@ -205,7 +209,7 @@ def upgrade_emails(emails: list) -> list:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Normalize email text and replace links with TinyURL short links."
+        description="Normalizuje tekst maili i podmienia linki na skrocone linki TinyURL."
     )
     parser.add_argument("--input", type=Path, default=ROOT / "data" / "emails.json")
     parser.add_argument(
@@ -218,7 +222,7 @@ def main() -> None:
 
     emails = json.loads(args.input.read_text(encoding="utf-8"))
     if not isinstance(emails, list):
-        raise ValueError("Input JSON must contain a list of email records.")
+        raise ValueError("Plik wejsciowy JSON musi zawierac liste maili.")
 
     urls = collect_urls(emails)
     shorten_urls(

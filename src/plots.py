@@ -1,4 +1,4 @@
-"""Generate PNG comparisons from model-comparison CSV files."""
+"""Wykresy porownujace modele przed i po zmianie maili, z plikow model_comparison_*.csv."""
 import argparse
 from pathlib import Path
 
