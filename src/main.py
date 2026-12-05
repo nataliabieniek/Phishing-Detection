@@ -10,6 +10,7 @@ Uzycie:
     python src/main.py train            # results/features.csv -> podzial train/test + trening
     python src/main.py all              # to samo co bez argumentu: dataset + features + train
     python src/main.py cross-source     # test zrodla danych: czy model uczy sie phishingu, a nie zbioru
+    python src/main.py error-analysis   # lista maili zle sklasyfikowanych przez NB i SVM
 
 Demo na zywo jest osobnym skryptem: python src/demo.py --examples
 
@@ -20,6 +21,7 @@ import sys
 
 import build_dataset
 import cross_source
+import error_analysis
 import orchestrator
 import train
 from pathlib import Path
@@ -57,11 +59,16 @@ def run_cross_source():
     cross_source.run_cross_source()
 
 
+def run_error_analysis():
+    error_analysis.run_error_analysis()
+
+
 STAGES = {
     "dataset": run_dataset,
     "features": run_features,
     "train": run_train,
     "cross-source": run_cross_source,
+    "error-analysis": run_error_analysis,
 }
 
 
@@ -80,7 +87,7 @@ def main():
     source = SOURCE_ALIASES[args.source]
 
     # "all" to glowny pipeline; testy dodatkowe uruchamiamy osobno
-    extra = ("cross-source",)
+    extra = ("cross-source", "error-analysis")
     pipeline = [s for s in STAGES if s not in extra]
     for name in (pipeline if args.stage == "all" else [args.stage]):
         print(f"== {name} ==")
