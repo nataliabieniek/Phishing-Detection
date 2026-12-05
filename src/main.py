@@ -9,6 +9,7 @@ Uzycie:
     python src/main.py features         # data/emails.json -> results/features.csv
     python src/main.py train            # results/features.csv -> podzial train/test + trening
     python src/main.py all              # to samo co bez argumentu: dataset + features + train
+    python src/main.py cross-source     # test zrodla danych: czy model uczy sie phishingu, a nie zbioru
 
 Demo na zywo jest osobnym skryptem: python src/demo.py --examples
 
@@ -18,6 +19,7 @@ import argparse
 import sys
 
 import build_dataset
+import cross_source
 import orchestrator
 import train
 from pathlib import Path
@@ -51,10 +53,15 @@ def run_train(method="svm-rf", source="emails.json"):
     train.run_training(method, source=source)
 
 
+def run_cross_source():
+    cross_source.run_cross_source()
+
+
 STAGES = {
     "dataset": run_dataset,
     "features": run_features,
     "train": run_train,
+    "cross-source": run_cross_source,
 }
 
 
@@ -72,7 +79,10 @@ def main():
     args = ap.parse_args()
     source = SOURCE_ALIASES[args.source]
 
-    for name in (STAGES if args.stage == "all" else [args.stage]):
+    # "all" to glowny pipeline; testy dodatkowe uruchamiamy osobno
+    extra = ("cross-source",)
+    pipeline = [s for s in STAGES if s not in extra]
+    for name in (pipeline if args.stage == "all" else [args.stage]):
         print(f"== {name} ==")
         if name == "train":
             STAGES[name](args.method, source)

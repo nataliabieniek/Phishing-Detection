@@ -43,6 +43,12 @@ python src/demo.py                                   # wklej maila, zakończ lin
 ```
 Model to SVM (TF-IDF + nasze cechy) z kalibracją prawdopodobieństwa, uczony na całym zbiorze (to demo, a nie ewaluacja; metryki są w `train.py`). Przy pierwszym uruchomieniu trenuje się kilka sekund i zapisuje do `results/demo_model.joblib` (plik w `.gitignore`). Ponieważ SVM jest liniowy, wkład każdego słowa/cechy liczymy wprost jako waga × wartość.
 
+## Test źródła danych
+Phishing pochodzi częściowo z innego zbioru (Nigerian_Fraud) niż zwykłe maile (SpamAssassin), więc model mógłby nauczyć się rozpoznawać sam zbiór zamiast phishingu. Skrypt `src/cross_source.py` sprawdza to dwoma eksperymentami: trening i test tylko na SpamAssassin, gdzie obie klasy pochodzą z jednego źródła, oraz trening na SpamAssassin i test na Nigerian_Fraud, którego model wcześniej nie widział.
+```
+python src/main.py cross-source   # wyniki w results/cross_source.csv
+```
+
 ## Metodyka (prosto)
 
 **Dane.** Maile z dwóch zbiorów (`Nigerian_Fraud.csv`, `SpamAssasin.csv`). Zostawiamy tylko te z linkiem, a każdy link podmieniamy na losowy z listy `phishing_site_urls.csv` (phishing dostaje zły link, zwykły mail dobry). Wynik: `data/emails.json`.
@@ -73,6 +79,7 @@ Na tym samym zbiorze testowym liczymy: **precision** (ile oznaczonych jako phish
 - `src/orchestrator.py` – składa tabelę cech ze wszystkich modułów
 - `src/train.py` – podział train/test, trening i ewaluacja
 - `src/demo.py` – demo na żywo: klasyfikacja pojedynczego maila z wyjaśnieniem
+- `src/cross_source.py` – test źródła danych
 - `examples/` – przykładowe maile do demo
 - `Dockerfile`, `docker-compose.yml`, `requirements.txt`
 
