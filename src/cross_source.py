@@ -1,6 +1,6 @@
 """Test zrodla danych: czy model rozpoznaje phishing, a nie to, z ktorego zbioru pochodzi mail.
 
-Phishing pochodzi glownie z Nigerian_Fraud, a zwykle maile ze SpamAssassin, wiec model
+Okolo polowy phishingu pochodzi z Nigerian_Fraud, a zwykle maile ze SpamAssassin, wiec model
 moglby nauczyc sie odrozniac same zbiory. Sprawdzamy to dwoma eksperymentami:
 
   1. tylko SpamAssassin - oba rodzaje maili z jednego zrodla, podzial 80/20,
