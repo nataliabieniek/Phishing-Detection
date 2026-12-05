@@ -23,7 +23,7 @@ from sklearn.preprocessing import MaxAbsScaler
 from sklearn.svm import LinearSVC
 
 from orchestrator import EMAILS_PATH, RESULTS_DIR, get_features_csv
-from train import _metrics, _prepare
+from train import NB_ALPHA, _metrics, _prepare
 
 UPGRADED = "upgraded_emails.json"
 RESULTS_CSV = RESULTS_DIR / "attack_results.csv"
@@ -53,7 +53,7 @@ def _attacked_test(data):
 def _models(seed):
     """Te same modele i parametry co w train.py: (nazwa, model, wejscie)."""
     return [
-        ("Naive Bayes (TF-IDF)", MultinomialNB(), "tfidf"),
+        ("Naive Bayes (TF-IDF)", MultinomialNB(alpha=NB_ALPHA), "tfidf"),
         ("SVM (TF-IDF)", LinearSVC(class_weight="balanced", random_state=seed), "tfidf"),
         ("SVM (TF-IDF + cechy)", LinearSVC(class_weight="balanced", random_state=seed), "tfidf+cechy"),
         ("RF (cechy)", RandomForestClassifier(n_estimators=300, class_weight="balanced",

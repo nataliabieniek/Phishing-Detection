@@ -10,7 +10,7 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import LinearSVC
 
 from orchestrator import RESULTS_DIR
-from train import _prepare, _tfidf
+from train import NB_ALPHA, _prepare, _tfidf
 
 OUT_CSV = RESULTS_DIR / "error_analysis.csv"
 PREVIEW = 300
@@ -23,7 +23,7 @@ def run_error_analysis(test_size: float = 0.2, seed: int = 42):
     texts = data["text_test"]
 
     models = {
-        "Naive Bayes (TF-IDF)": MultinomialNB(),
+        "Naive Bayes (TF-IDF)": MultinomialNB(alpha=NB_ALPHA),
         "SVM (TF-IDF)": LinearSVC(class_weight="balanced", random_state=seed),
     }
     rows = []
