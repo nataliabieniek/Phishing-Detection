@@ -49,6 +49,20 @@ Phishing pochodzi częściowo z innego zbioru (Nigerian_Fraud) niż zwykłe mail
 python src/main.py cross-source   # wyniki w results/cross_source.csv
 ```
 
+## Analiza błędów
+Skrypt `src/error_analysis.py` zapisuje maile ze zbioru testowego, które Naive Bayes i SVM z metody 1 sklasyfikowały źle: fałszywe alarmy (FP) i przeoczony phishing (FN), z początkiem treści do przejrzenia.
+```
+python src/main.py error-analysis   # wyniki w results/error_analysis.csv
+```
+
+## Próba ataku
+Skrypt `src/attack.py` sprawdza, czy przeciwnik może ominąć filtr, zmieniając tylko swoje maile. Wszystkie cztery modele są uczone na oryginalnych mailach, a w zbiorze testowym phishingi zastępujemy wersjami z `data/upgraded_emails.json` (słowa pisane wielkimi literami zamienione na małe, powtórzone wykrzykniki zredukowane do jednego, linki skrócone przez TinyURL). Zwykłe maile zostają bez zmian, bo przeciwnik nie ma na nie wpływu.
+```
+python src/main.py --source upgraded features   # cechy dla zmienionych maili, jeśli ich jeszcze nie ma
+python src/main.py attack                       # wyniki w results/attack_results.csv
+python src/main.py report-plots                 # wykresy do sprawozdania w results/plots/report_*.png
+```
+
 ## Metodyka (prosto)
 
 **Dane.** Maile z dwóch zbiorów (`Nigerian_Fraud.csv`, `SpamAssasin.csv`). Zostawiamy tylko te z linkiem, a każdy link podmieniamy na losowy z listy `phishing_site_urls.csv` (phishing dostaje zły link, zwykły mail dobry). Wynik: `data/emails.json`.
@@ -80,6 +94,9 @@ Na tym samym zbiorze testowym liczymy: **precision** (ile oznaczonych jako phish
 - `src/train.py` – podział train/test, trening i ewaluacja
 - `src/demo.py` – demo na żywo: klasyfikacja pojedynczego maila z wyjaśnieniem
 - `src/cross_source.py` – test źródła danych
+- `src/error_analysis.py` – analiza błędnie sklasyfikowanych maili
+- `src/attack.py` – próba ataku na wytrenowane modele
+- `src/report_plots.py` – wykresy do sprawozdania
 - `examples/` – przykładowe maile do demo
 - `Dockerfile`, `docker-compose.yml`, `requirements.txt`
 
