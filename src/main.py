@@ -13,6 +13,7 @@ Uzycie:
     python src/main.py error-analysis   # lista maili zle sklasyfikowanych przez NB i SVM
     python src/main.py attack           # proba ataku: trening na oryginalach, test na zmienionych phishingach
     python src/main.py report-plots     # wykresy do sprawozdania (po train i attack)
+    python src/main.py tune             # dobor hiperparametrow, GridSearchCV z 5-krotna walidacja
 
 Demo na zywo jest osobnym skryptem: python src/demo.py --examples
 
@@ -26,6 +27,7 @@ import cross_source
 import error_analysis
 import attack
 import report_plots
+import tuning
 import orchestrator
 import train
 from pathlib import Path
@@ -75,6 +77,10 @@ def run_report_plots():
     report_plots.run_report_plots()
 
 
+def run_tune():
+    tuning.run_tuning()
+
+
 STAGES = {
     "dataset": run_dataset,
     "features": run_features,
@@ -83,6 +89,7 @@ STAGES = {
     "error-analysis": run_error_analysis,
     "attack": run_attack,
     "report-plots": run_report_plots,
+    "tune": run_tune,
 }
 
 
@@ -101,7 +108,7 @@ def main():
     source = SOURCE_ALIASES[args.source]
 
     # "all" to glowny pipeline; testy dodatkowe uruchamiamy osobno
-    extra = ("cross-source", "error-analysis", "attack", "report-plots")
+    extra = ("cross-source", "error-analysis", "attack", "report-plots", "tune")
     pipeline = [s for s in STAGES if s not in extra]
     for name in (pipeline if args.stage == "all" else [args.stage]):
         print(f"== {name} ==")

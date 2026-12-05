@@ -20,7 +20,7 @@ from sklearn.svm import LinearSVC
 
 from build_dataset import ROOT, load_source, pick_url_pool, replace_urls
 from orchestrator import EMAILS_PATH, RESULTS_DIR
-from train import _metrics
+from train import NB_ALPHA, _metrics
 
 OUT_CSV = RESULTS_DIR / "cross_source.csv"
 SOURCES = {
@@ -57,7 +57,7 @@ def _with_sources(seed=42):
 
 def _models(seed):
     return {
-        "Naive Bayes (TF-IDF)": MultinomialNB(),
+        "Naive Bayes (TF-IDF)": MultinomialNB(alpha=NB_ALPHA),
         "SVM (TF-IDF)": LinearSVC(class_weight="balanced", random_state=seed),
     }
 

@@ -55,6 +55,12 @@ Skrypt `src/error_analysis.py` zapisuje maile ze zbioru testowego, które Naive 
 python src/main.py error-analysis   # wyniki w results/error_analysis.csv
 ```
 
+## Dobór hiperparametrów
+Skrypt `src/tuning.py` dobiera hiperparametry przez GridSearchCV z 5-krotną walidacją krzyżową, tylko na zbiorze uczącym, więc zbiór testowy pozostaje nietknięty. TF-IDF jest częścią pipeline'u, więc w każdym foldzie uczy się tylko na części uczącej. Dla SVM i Random Forest najlepsze okazały się ustawienia domyślne, a dla Naive Bayes wyraźnie lepsze jest `alpha=0.01` zamiast domyślnego 1.0, i tej wartości używamy w treningu.
+```
+python src/main.py tune   # wyniki w results/hyperparameters.csv
+```
+
 ## Próba ataku
 Skrypt `src/attack.py` sprawdza, czy przeciwnik może ominąć filtr, zmieniając tylko swoje maile. Wszystkie cztery modele są uczone na oryginalnych mailach, a w zbiorze testowym phishingi zastępujemy wersjami z `data/upgraded_emails.json` (słowa pisane wielkimi literami zamienione na małe, powtórzone wykrzykniki zredukowane do jednego, linki skrócone przez TinyURL). Zwykłe maile zostają bez zmian, bo przeciwnik nie ma na nie wpływu.
 ```
@@ -97,6 +103,7 @@ Na tym samym zbiorze testowym liczymy: **precision** (ile oznaczonych jako phish
 - `src/error_analysis.py` – analiza błędnie sklasyfikowanych maili
 - `src/attack.py` – próba ataku na wytrenowane modele
 - `src/report_plots.py` – wykresy do sprawozdania
+- `src/tuning.py` – dobór hiperparametrów
 - `examples/` – przykładowe maile do demo
 - `Dockerfile`, `docker-compose.yml`, `requirements.txt`
 

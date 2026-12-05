@@ -70,6 +70,10 @@ def _prepare(test_size, seed, source="emails.json"):
     }
 
 
+# Wartosc dobrana w tuning.py (GridSearchCV, 5-krotna walidacja na zbiorze uczacym).
+NB_ALPHA = 0.01
+
+
 def _tfidf(data):
     vec = TfidfVectorizer(max_features=5000, ngram_range=(1, 2), min_df=2, sublinear_tf=True)
     return vec.fit_transform(data["text_train"]), vec.transform(data["text_test"])
@@ -122,7 +126,7 @@ def run_nb_svm(test_size: float = 0.2, seed: int = 42, source: str = "emails.jso
     T_train, T_test = _tfidf(data)
 
     results = []
-    nb = MultinomialNB().fit(T_train, y_train)
+    nb = MultinomialNB(alpha=NB_ALPHA).fit(T_train, y_train)
     results.append(_metrics("Naive Bayes (TF-IDF)", y_test, nb.predict(T_test), nb.predict_proba(T_test)[:, 1]))
 
     svm = LinearSVC(class_weight="balanced", random_state=seed).fit(T_train, y_train)

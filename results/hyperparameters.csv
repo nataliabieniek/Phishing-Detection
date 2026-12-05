@@ -1,0 +1,4 @@
+model,params_default,cv_F1_default,best_params,cv_F1_best,cv_F1_best_std
+Naive Bayes (TF-IDF),"{""model__alpha"": 1.0}",0.9470580789233558,"{""model__alpha"": 0.01}",0.960510714460441,0.007734985822778613
+SVM (TF-IDF),"{""model__C"": 1.0}",0.9890919660293382,"{""model__C"": 1.0}",0.9890919660293382,0.00222285040888843
+RF (cechy),"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 1}",0.9116462534262316,"{""max_depth"": null, ""min_samples_leaf"": 1, ""n_estimators"": 300}",0.9116462534262316,0.014047314155328929
