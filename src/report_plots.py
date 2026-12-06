@@ -1,9 +1,11 @@
 """Wykresy do sprawozdania (rozmiar pod jedna kolumne IEEE, 300 dpi).
 
-  report_feature_importance.png  - 15 najwazniejszych cech wedlug Random Forest
-  report_confusion_matrices.png  - macierze pomylek czterech modeli
-  report_roc.png                 - krzywe ROC czterech modeli
-  report_attack.png              - F1 przed i po ataku na tle kryterium F1 > 0.92
+  10_feature_importance_rf.png   - 15 najwazniejszych cech wedlug Random Forest
+  11_confusion_matrices.png      - macierze pomylek czterech modeli
+  12_roc_curves.png              - krzywe ROC czterech modeli
+  13_attack_f1.png               - F1 przed i po ataku na tle kryterium F1 > 0.92
+  14_hyperparameter_tuning.png   - F1 (CV) z ustawieniami domyslnymi i najlepszymi
+  15_cross_source.png            - recall w tescie zrodla danych
 
 Wymaga wynikow z train.py (feature_importances.csv) i attack.py (predictions.csv,
 attack_results.csv).
@@ -51,7 +53,7 @@ def plot_feature_importance(top=15):
     ax.xaxis.grid(True, color="#e6e6e6", linewidth=0.6)
     ax.set_axisbelow(True)
     ax.set_xlabel("ważność cechy (Random Forest)")
-    return _save(fig, "report_feature_importance.png")
+    return _save(fig, "10_feature_importance_rf.png")
 
 
 def plot_confusion_matrices(preds):
@@ -71,7 +73,7 @@ def plot_confusion_matrices(preds):
     fig.supxlabel("przewidziana klasa", fontsize=8)
     fig.supylabel("prawdziwa klasa", fontsize=8)
     fig.tight_layout()
-    return _save(fig, "report_confusion_matrices.png")
+    return _save(fig, "11_confusion_matrices.png")
 
 
 def plot_roc(preds, zoom=0.1):
@@ -88,7 +90,7 @@ def plot_roc(preds, zoom=0.1):
     ax.set_ylabel("TPR, czyli recall")
     ax.yaxis.grid(True, color="#e6e6e6", linewidth=0.6)
     ax.legend(loc="lower right", frameon=False)
-    return _save(fig, "report_roc.png")
+    return _save(fig, "12_roc_curves.png")
 
 
 def plot_attack():
@@ -107,12 +109,52 @@ def plot_attack():
     ax.set_xlim(0.8, 1.02)
     ax.set_xlabel("F1 na zbiorze testowym")
     ax.legend(loc="lower right", frameon=False)
-    return _save(fig, "report_attack.png")
+    return _save(fig, "13_attack_f1.png")
+
+
+def plot_tuning():
+    res = pd.read_csv(RESULTS_DIR / "hyperparameters.csv")
+    y = np.arange(len(res))
+    fig, ax = plt.subplots(figsize=(COLUMN_WIDTH, 2.2))
+    ax.barh(y + 0.19, res["cv_F1_default"], height=0.36, color=BEFORE, label="domyslne")
+    ax.barh(y - 0.19, res["cv_F1_best"], height=0.36, color=AFTER, label="najlepsze",
+            xerr=res["cv_F1_best_std"], error_kw={"elinewidth": 0.8, "capsize": 2})
+    for yi, (a, b) in zip(y, res[["cv_F1_default", "cv_F1_best"]].values):
+        ax.text(a + 0.003, yi + 0.19, f"{a:.3f}", va="center", fontsize=6.5)
+    for yi, (b, s) in zip(y, res[["cv_F1_best", "cv_F1_best_std"]].values):
+        ax.text(b + s + 0.004, yi - 0.19, f"{b:.3f}", va="center", fontsize=6.5)
+    ax.set_yticks(y, res["model"])
+    ax.invert_yaxis()
+    ax.set_xlim(0.85, 1.03)
+    ax.set_xlabel("F1 w 5-krotnej walidacji krzyzowej")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.2), ncol=2, frameon=False)
+    return _save(fig, "14_hyperparameter_tuning.png")
+
+
+def plot_cross_source():
+    res = pd.read_csv(RESULTS_DIR / "cross_source.csv")
+    experiments = list(res["experiment"].unique())
+    models = list(res["model"].unique())
+    x = np.arange(len(experiments))
+    fig, ax = plt.subplots(figsize=(COLUMN_WIDTH, 2.3))
+    for k, (model, color) in enumerate(zip(models, COLORS)):
+        vals = [res[(res["experiment"] == e) & (res["model"] == model)]["recall"].iloc[0] for e in experiments]
+        ax.bar(x + (k - 0.5) * 0.36, vals, width=0.34, color=color, label=model)
+        for xi, v in zip(x + (k - 0.5) * 0.36, vals):
+            ax.text(xi, v + 0.002, f"{v:.3f}", ha="center", fontsize=6.5)
+    ax.set_xticks(x, experiments)
+    ax.set_ylim(0.9, 1.01)
+    ax.set_ylabel("recall")
+    ax.yaxis.grid(True, color="#e6e6e6", linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncol=2, frameon=False)
+    return _save(fig, "15_cross_source.png")
 
 
 def run_report_plots():
     preds = pd.read_csv(RESULTS_DIR / "predictions.csv")
-    return [plot_feature_importance(), plot_confusion_matrices(preds), plot_roc(preds), plot_attack()]
+    return [plot_feature_importance(), plot_confusion_matrices(preds), plot_roc(preds), plot_attack(),
+            plot_tuning(), plot_cross_source()]
 
 
 if __name__ == "__main__":
