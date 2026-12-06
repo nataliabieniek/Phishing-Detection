@@ -186,6 +186,47 @@ def generate_plots(output_dir: Path = DEFAULT_OUTPUT_DIR) -> list[Path]:
     return created
 
 
+def plot_tfidf_top_terms(
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+    source: str = "emails.json",
+    top_n: int = 15,
+    seed: int = 42,
+) -> Path:
+    """Najwazniejsze slowa TF-IDF wg wag SVM (phishing vs zwykle maile)."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.svm import LinearSVC
+
+    from train import _prepare
+
+    data = _prepare(0.2, seed, source)
+    vec = TfidfVectorizer(max_features=5000, ngram_range=(1, 2), min_df=2, sublinear_tf=True)
+    T_train = vec.fit_transform(data["text_train"])
+    svm = LinearSVC(class_weight="balanced", random_state=seed).fit(T_train, data["y_train"])
+
+    terms = np.array(vec.get_feature_names_out())
+    order = np.argsort(svm.coef_[0])
+    groups = (
+        ("Zwykłe maile (good)", order[:top_n], "#3973ac"),
+        ("Phishing (bad)", order[::-1][:top_n], "#e07a36"),
+    )
+
+    fig, axes = plt.subplots(1, 2, figsize=(13, 6), constrained_layout=True)
+    fig.suptitle("Najważniejsze wyrazy TF-IDF wg wag SVM", fontsize=14, fontweight="bold")
+    for axis, (title, idx, color) in zip(axes, groups):
+        weights = np.abs(svm.coef_[0][idx])
+        axis.barh(terms[idx][::-1], weights[::-1], color=color)
+        axis.set_title(title)
+        axis.set_xlabel("Waga w modelu SVM (wartość bezwzględna)")
+        axis.grid(axis="x", alpha=0.25)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / "09_tfidf_top_terms_svm.png"
+    fig.savefig(output_path, dpi=160)
+    plt.close(fig)
+    print(f"Zapisano wykres: {output_path}")
+    return output_path
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -196,6 +237,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     generate_plots(args.output_dir)
+    plot_tfidf_top_terms(args.output_dir)
 
 
 if __name__ == "__main__":
