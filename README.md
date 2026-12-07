@@ -66,7 +66,7 @@ Skrypt `src/attack.py` sprawdza, czy przeciwnik może ominąć filtr, zmieniają
 ```
 python src/main.py --source upgraded features   # cechy dla zmienionych maili, jeśli ich jeszcze nie ma
 python src/main.py attack                       # wyniki w results/attack_results.csv
-python src/main.py report-plots                 # wykresy do sprawozdania w results/plots/report_*.png
+python src/main.py report-plots                 # wykresy do sprawozdania w results/plots/10_*.png ... 15_*.png
 ```
 
 ## Metodyka (prosto)
